@@ -29,16 +29,14 @@ fun App(
     val uiState by viewModel.uiState.collectAsState()
     MaterialTheme {
         Column {
-            Text("Balance: ")
+            Text("Balance: ${uiState.balance}$")
             Row {
                 Slot(uiState.firstSlot)
                 Slot(uiState.secondSlot)
                 Slot(uiState.thirdSlot)
             }
-            Button({
-
-            }){
-
+            Button({ viewModel.roll() }){
+                Text("ROLL")
             }
         }
     }
@@ -53,15 +51,22 @@ data class MainUiState(
     val firstSlot : SlotData,
     val secondSlot : SlotData,
     val thirdSlot : SlotData,
+
+    val balance : Int,
 )
 
 class MainViewModel(){
     private val _uiState = MutableStateFlow(MainUiState(
         SlotData(0, Res.drawable.test),
         SlotData(1, Res.drawable.test),
-        SlotData(2, Res.drawable.test)
+        SlotData(2, Res.drawable.test),
+        100
     ))
     val uiState : StateFlow<MainUiState> = _uiState.asStateFlow()
+
+    fun roll(){
+
+    }
 }
 
 @Composable
@@ -77,7 +82,11 @@ fun Slot(
 fun main(){
     val viewModel = MainViewModel()
     application {
-        Window(onCloseRequest = ::exitApplication) {
+        Window(
+            onCloseRequest = ::exitApplication,
+            resizable = false,
+//            transparent = true
+        ) {
             App(viewModel)
         }
     }
