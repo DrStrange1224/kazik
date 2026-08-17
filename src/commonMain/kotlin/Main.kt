@@ -18,19 +18,22 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
+import ru.kazik.kazik.generated.resources.Res
+import ru.kazik.kazik.generated.resources.allDrawableResources
+import ru.kazik.kazik.generated.resources.test
 
 @Composable
 fun App(
     viewModel: MainViewModel
 ) {
-//    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsState()
     MaterialTheme {
         Column {
             Text("Balance: ")
             Row {
-//                Slot(uiState.firstSlot)
-//                Slot(uiState.secondSlot)
-//                Slot(uiState.thirdSlot)
+                Slot(uiState.firstSlot)
+                Slot(uiState.secondSlot)
+                Slot(uiState.thirdSlot)
             }
             Button({
 
@@ -53,10 +56,12 @@ data class MainUiState(
 )
 
 class MainViewModel(){
-//    private val _uiState = MutableStateFlow(MainUiState(
-//        SlotData()
-//    ))
-//    val uiState : StateFlow<MainUiState> = _uiState.asStateFlow()
+    private val _uiState = MutableStateFlow(MainUiState(
+        SlotData(0, Res.drawable.test),
+        SlotData(1, Res.drawable.test),
+        SlotData(2, Res.drawable.test)
+    ))
+    val uiState : StateFlow<MainUiState> = _uiState.asStateFlow()
 }
 
 @Composable
