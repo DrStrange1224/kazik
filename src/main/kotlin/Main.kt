@@ -1,31 +1,79 @@
 import androidx.compose.desktop.ui.tooling.preview.Preview
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material.Button
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
 
 @Composable
-@Preview
-fun App() {
-    var text by remember { mutableStateOf("Hello, World!") }
-
+fun App(
+    viewModel: MainViewModel
+) {
+//    val uiState by viewModel.uiState.collectAsState()
     MaterialTheme {
-        Button(onClick = {
-            text = "Hello, Desktop!"
-        }) {
-            Text(text)
+        Column {
+            Text("Balance: ")
+            Row {
+//                Slot(uiState.firstSlot)
+//                Slot(uiState.secondSlot)
+//                Slot(uiState.thirdSlot)
+            }
+            Button({
+
+            }){
+
+            }
         }
     }
 }
 
-fun main() = application {
-    Window(onCloseRequest = ::exitApplication) {
-        App()
+data class SlotData(
+    val id : Int,
+    val imageRes : DrawableResource,
+)
+
+data class MainUiState(
+    val firstSlot : SlotData,
+    val secondSlot : SlotData,
+    val thirdSlot : SlotData,
+)
+
+class MainViewModel(){
+//    private val _uiState = MutableStateFlow(MainUiState(
+//        SlotData()
+//    ))
+//    val uiState : StateFlow<MainUiState> = _uiState.asStateFlow()
+}
+
+@Composable
+fun Slot(
+    slotData : SlotData
+){
+    Image(
+        painterResource(slotData.imageRes),
+        "Slot image"
+    )
+}
+
+fun main(){
+    val viewModel = MainViewModel()
+    application {
+        Window(onCloseRequest = ::exitApplication) {
+            App(viewModel)
+        }
     }
 }
