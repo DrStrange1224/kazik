@@ -1,17 +1,39 @@
 import androidx.compose.desktop.ui.tooling.preview.Preview
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.Button
+import androidx.compose.material.Colors
 import androidx.compose.material.MaterialTheme
+import androidx.compose.material.Scaffold
 import androidx.compose.material.Text
+import androidx.compose.material.darkColors
+import androidx.compose.material.lightColors
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.WindowPlacement
+import androidx.compose.ui.window.WindowPosition
+import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.window.application
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -31,18 +53,42 @@ import kotlin.random.Random
 
 @Composable
 fun App(
+    isDarkTheme: Boolean,
     viewModel: MainViewModel
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    MaterialTheme {
-        Column {
+    MaterialTheme(
+        when(isDarkTheme){
+            true -> darkColors(
+                background = Color.Green
+            )
+            false -> lightColors(
+                background = Color.White
+            )
+        }
+    ) {
+        Column (
+            modifier = Modifier.fillMaxSize().background(MaterialTheme.colors.background),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ){
             Text("Balance: ${uiState.balance}$")
-            Row {
-                Slot(uiState.firstSlot)
-                Slot(uiState.secondSlot)
-                Slot(uiState.thirdSlot)
+            when{
+                uiState.isBlocked -> {
+                    Text("Your Balance is 0!!! LOSER")
+                }
+                else -> {
+                    Row {
+                        Slot(uiState.firstSlot)
+                        Slot(uiState.secondSlot)
+                        Slot(uiState.thirdSlot)
+                    }
+                }
             }
-            Button({ viewModel.roll() }){
+            Button(
+                onClick = { viewModel.roll() },
+                enabled = !uiState.isBlocked
+            ){
                 Text("ROLL")
             }
         }
@@ -91,7 +137,7 @@ data class MainUiState(
 
     var balance : Int = 0,
 
-    var isRolled : Boolean = false
+    var isBlocked : Boolean = false
 )
 
 class MainViewModel(
@@ -112,7 +158,13 @@ class MainViewModel(
                 firstSlot = slotRepo.getRandomSlot(),
                 secondSlot = slotRepo.getRandomSlot(),
                 thirdSlot = slotRepo.getRandomSlot(),
-                balance = it.balance - 10
+                balance = when(it.balance > 10){
+                    true -> it.balance - 10
+                    false -> {
+                        it.isBlocked = true
+                        0
+                    }
+                }
             )
         }
 
@@ -136,18 +188,25 @@ fun Slot(
     )
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 fun main(){
     val viewModel = MainViewModel(
         SlotDataLocalRepository(),
         UserDataLocalRepository()
     )
+
     application {
         Window(
             onCloseRequest = ::exitApplication,
             resizable = false,
-//            transparent = true
+            state = WindowState(
+                size = DpSize(300.dp, 260.dp)
+            ),
         ) {
-            App(viewModel)
+            App(
+                true,
+                viewModel
+            )
         }
     }
 }
