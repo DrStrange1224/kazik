@@ -27,6 +27,7 @@ kotlin{
             implementation(compose.material3)
             implementation(compose.desktop.currentOs)
             implementation(compose.components.resources)
+            implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
         }
     }
 }
