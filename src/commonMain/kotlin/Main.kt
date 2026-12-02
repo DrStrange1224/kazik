@@ -1,4 +1,3 @@
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
@@ -9,7 +8,6 @@ import data.repositories.UserDataLocalRepository
 import ui.composables.App
 import ui.viewModels.MainViewModel
 
-@OptIn(ExperimentalComposeUiApi::class)
 fun main(){
     val viewModel = MainViewModel(
         SlotDataLocalRepository(),
